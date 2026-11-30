@@ -24,32 +24,34 @@ function occupancy(board: Board): Map<string, string> {
   return occupied;
 }
 
-/** null if legal; otherwise a human-readable reason. */
-export function placementProblem(
-  board: Board,
-  shape: ShipShape,
-  { allowAdjacent }: PlacementRules,
-): string | null {
-  const cells = cellsOf(shape);
+/** Builds occupancy once; returns a fast checker for many candidate placements on the same board. */
+export function placementChecker(board: Board, { allowAdjacent }: PlacementRules) {
   const occupied = occupancy(board);
 
-  for (const c of cells) {
-    if (!inBounds(c, board.size)) return `cell ${coordKey(c)} is out of bounds`;
-    const other = occupied.get(coordKey(c));
-    if (other !== undefined) return `overlaps '${other}' at ${coordKey(c)}`;
-  }
+  return (shape: ShipShape): string | null => {
+    const cells = cellsOf(shape);
 
-  if (!allowAdjacent) {
     for (const c of cells) {
-      for (const n of neighbors(c, board.size, { diagonal: true })) {
-        const other = occupied.get(coordKey(n));
-        if (other !== undefined) return `touches '${other}' at ${coordKey(n)}`;
+      if (!inBounds(c, board.size)) return `cell ${coordKey(c)} is out of bounds`;
+      const other = occupied.get(coordKey(c));
+      if (other !== undefined) return `overlaps '${other}' at ${coordKey(c)}`;
+    }
+
+    if (!allowAdjacent) {
+      for (const c of cells) {
+        for (const n of neighbors(c, board.size, { diagonal: true })) {
+          const other = occupied.get(coordKey(n));
+          if (other !== undefined) return `touches '${other}' at ${coordKey(n)}`;
+        }
       }
     }
-  }
-
-  return null;
+    return null;
+  };
 }
+
+/** null if legal; otherwise a human-readable reason. */
+export const placementProblem = (board: Board, shape: ShipShape, rules: PlacementRules) =>
+  placementChecker(board, rules)(shape);
 
 export const canPlace = (board: Board, shape: ShipShape, rules: PlacementRules): boolean =>
   placementProblem(board, shape, rules) === null;

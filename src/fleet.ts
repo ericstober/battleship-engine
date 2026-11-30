@@ -2,7 +2,7 @@ import type { Board, Orientation, PlacedShip, ShipSpec } from './types';
 import type { GameConfig } from './config';
 import type { Rng } from './rng';
 import { validateConfig } from './config';
-import { canPlace, emptyBoard, placeShip, type PlacementRules } from './board';
+import { emptyBoard, placeShip, placementChecker, type PlacementRules } from './board';
 import { PlacementError } from './errors';
 
 const BOTH: readonly Orientation[] = ['H', 'V'];
@@ -10,15 +10,19 @@ const ONE: readonly Orientation[] = ['H'];
 
 /** Every legal placement of `spec` on `board`. */
 export function legalPlacements(board: Board, spec: ShipSpec, rules: PlacementRules): PlacedShip[] {
-  // A length-1 ship covers the same cell either way - count it once.
+  const check = placementChecker(board, rules);
   const orientations = spec.length === 1 ? ONE : BOTH;
   const options: PlacedShip[] = [];
 
-  for (let row = 0; row < board.size; row++) {
-    for (let col = 0; col < board.size; col++) {
-      for (const orientation of orientations) {
+  for (const orientation of orientations) {
+    // Only origins where the ship stays on the board.
+    const maxRow = orientation === 'V' ? board.size - spec.length : board.size - 1;
+    const maxCol = orientation === 'H' ? board.size - spec.length : board.size - 1;
+
+    for (let row = 0; row <= maxRow; row++) {
+      for (let col = 0; col <= maxCol; col++) {
         const candidate = { ...spec, origin: { row, col }, orientation };
-        if (canPlace(board, candidate, rules)) options.push(candidate);
+        if (check(candidate) === null) options.push(candidate);
       }
     }
   }
