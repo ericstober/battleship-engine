@@ -59,7 +59,7 @@ export function validateConfig(config: GameConfig): void {
 
   if (totalCells > size * size) {
     throw new ConfigError(
-      `Fleet needs ${totalCells} cells but a ${size}x${size} board only has ${size}x${size}`,
+      `Fleet needs ${totalCells} cells but a ${size}x${size} board only has ${size * size}`,
     );
   }
 }

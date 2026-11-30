@@ -40,6 +40,6 @@ describe('validateConfig', () => {
   it('rejects a fleet with more cells than the board', () => {
     expect(() =>
       validateConfig(withChanges({ size: 2, fleet: [ship('a', 2), ship('b', 2), ship('c', 1)] })),
-    ).toThrow(ConfigError);
+    ).toThrow(/needs 5 cells.*only has 4/);
   });
 });
