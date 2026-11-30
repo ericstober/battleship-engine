@@ -3,6 +3,6 @@ import { VERSION } from '../src/index';
 
 describe('package', () => {
   it('exports a version', () => {
-    expect(VERSION).toBe('0.0.0');
+    expect(VERSION).toBe('9.9.9');
   });
 });
