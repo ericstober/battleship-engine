@@ -97,6 +97,7 @@ describe('placeShip', () => {
     ['overlap', withA, at(0, 1, 'V', 2, 'x'), LOOSE, /overlaps 'a'/],
     ['adjacent', withA, at(1, 0, 'H', 2, 'x'), STRICT, /touches 'a'/],
     ['duplicate id', withA, at(5, 5, 'H', 2, 'a'), LOOSE, /already placed/],
+    ['zero length', emptyBoard(10), at(0, 0, 'H', 0, 'x'), LOOSE, /positive integer/],
   ] as const)('throws PlacementError on %s', (_, board, ship, rules, message) => {
     expect(() => placeShip(board, ship, rules)).toThrow(PlacementError);
     expect(() => placeShip(board, ship, rules)).toThrow(message);

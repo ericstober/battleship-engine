@@ -13,3 +13,4 @@ export {
   type PlacementRules,
 } from './board';
 export { randomFleet, legalPlacements } from './fleet';
+export { fire, isDefeated, shipAt, type FireOutcome } from './game';

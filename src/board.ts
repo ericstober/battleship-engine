@@ -29,6 +29,9 @@ export function placementChecker(board: Board, { allowAdjacent }: PlacementRules
   const occupied = occupancy(board);
 
   return (shape: ShipShape): string | null => {
+    if (!Number.isInteger(shape.length) || shape.length <= 0) {
+      return `length must be a positive integer, got ${shape.length}`;
+    }
     const cells = cellsOf(shape);
 
     for (const c of cells) {
