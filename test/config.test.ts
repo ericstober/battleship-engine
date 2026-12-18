@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_CONFIG, validateConfig, type GameConfig } from '../src/config';
 import { ConfigError } from '../src/errors';
+import { spec } from './helpers';
 
 const withChanges = (changes: Partial<GameConfig>): GameConfig => ({
   ...DEFAULT_CONFIG,
   ...changes,
 });
-const ship = (id: string, length: number) => ({ id, name: id, length });
 
 describe('validateConfig', () => {
   it('accepts the default config', () => {
@@ -22,24 +22,24 @@ describe('validateConfig', () => {
   });
 
   it.each([0, -2, 1.5])('rejects ship length %s', (length) => {
-    expect(() => validateConfig(withChanges({ fleet: [ship('a', length)] }))).toThrow(ConfigError);
+    expect(() => validateConfig(withChanges({ fleet: [spec('a', length)] }))).toThrow(ConfigError);
   });
 
   it('rejects a ship longer than the board', () => {
-    expect(() => validateConfig(withChanges({ size: 4, fleet: [ship('a', 5)] }))).toThrow(
+    expect(() => validateConfig(withChanges({ size: 4, fleet: [spec('a', 5)] }))).toThrow(
       /length 5.*size is 4/,
     );
   });
 
   it('rejects duplicate ship ids', () => {
-    expect(() => validateConfig(withChanges({ fleet: [ship('a', 2), ship('a', 3)] }))).toThrow(
+    expect(() => validateConfig(withChanges({ fleet: [spec('a', 2), spec('a', 3)] }))).toThrow(
       /duplicate/i,
     );
   });
 
   it('rejects a fleet with more cells than the board', () => {
     expect(() =>
-      validateConfig(withChanges({ size: 2, fleet: [ship('a', 2), ship('b', 2), ship('c', 1)] })),
+      validateConfig(withChanges({ size: 2, fleet: [spec('a', 2), spec('b', 2), spec('c', 1)] })),
     ).toThrow(/needs 5 cells.*only has 4/);
   });
 });

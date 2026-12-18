@@ -1,26 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { toOpponentView, viewFor } from '../src/view';
-import { fire, newGame, takeTurn } from '../src/game';
+import { newGame, takeTurn } from '../src/game';
 import { emptyBoard, placeShip } from '../src/board';
 import { randomFleet } from '../src/fleet';
 import { DEFAULT_CONFIG } from '../src/config';
 import { createRng } from '../src/rng';
-import type { Board, Coord, OpponentView, Orientation } from '../src/types';
-
-const at = (row: number, col: number, orientation: Orientation, length: number, id: string) => ({
-  id,
-  name: id,
-  length,
-  origin: { row, col },
-  orientation,
-});
-
-// destroyer 'd' at (0,0)-(0,1); cruiser 'c' at (5,5)-(7,5)
-const twoShips: Board = [at(0, 0, 'H', 2, 'd'), at(5, 5, 'V', 3, 'c')].reduce(
-  (b, s) => placeShip(b, s, { allowAdjacent: true }),
-  emptyBoard(10),
-);
-const shoot = (board: Board, targets: Coord[]) => targets.reduce((b, t) => fire(b, t).board, board);
+import { at, TWO_SHIPS, shoot, shuffledCells } from './helpers';
+import type { OpponentView } from '../src/types';
 
 /** JSON that includes Map contents (plain JSON.stringify turns a Map into {}). */
 const toJson = (value: unknown) =>
@@ -28,7 +14,7 @@ const toJson = (value: unknown) =>
 
 describe('toOpponentView', () => {
   it('shows nothing but specs before any shots', () => {
-    const view = toOpponentView(twoShips);
+    const view = toOpponentView(TWO_SHIPS);
     expect(view.size).toBe(10);
     expect(view.shots.size).toBe(0);
     expect(view.sunk).toEqual([]);
@@ -39,25 +25,25 @@ describe('toOpponentView', () => {
   });
 
   it('strips positions from remaining ships', () => {
-    for (const spec of toOpponentView(twoShips).remaining) {
+    for (const spec of toOpponentView(TWO_SHIPS).remaining) {
       expect(Object.keys(spec).sort()).toEqual(['id', 'length', 'name']);
     }
   });
 
   it('shows misses', () => {
-    const view = toOpponentView(shoot(twoShips, [{ row: 9, col: 9 }]));
+    const view = toOpponentView(shoot(TWO_SHIPS, [{ row: 9, col: 9 }]));
     expect(view.shots.get('9,9')).toEqual({ kind: 'miss' });
   });
 
   it('hides which ship a hit belongs to', () => {
-    const view = toOpponentView(shoot(twoShips, [{ row: 5, col: 5 }]));
+    const view = toOpponentView(shoot(TWO_SHIPS, [{ row: 5, col: 5 }]));
     expect(view.shots.get('5,5')).toEqual({ kind: 'hit' });
     expect(view.shots.get('5,5')).not.toHaveProperty('shipId');
   });
 
   it('reveals a sunk ship: every cell marked, outline listed, removed from remaining', () => {
     const view = toOpponentView(
-      shoot(twoShips, [
+      shoot(TWO_SHIPS, [
         { row: 0, col: 0 },
         { row: 0, col: 1 },
       ]),
@@ -69,8 +55,8 @@ describe('toOpponentView', () => {
   });
 
   it('is a snapshot: later shots do not change an earlier view', () => {
-    const view = toOpponentView(twoShips);
-    shoot(twoShips, [{ row: 9, col: 9 }]);
+    const view = toOpponentView(TWO_SHIPS);
+    shoot(TWO_SHIPS, [{ row: 9, col: 9 }]);
     expect(view.shots.size).toBe(0);
   });
 });
@@ -96,14 +82,7 @@ describe('fog of war (property)', () => {
 
     for (let game = 0; game < 200; game++) {
       const fleet = randomFleet(DEFAULT_CONFIG, rng);
-      const targets = Array.from({ length: 100 }, (_, i) => ({
-        row: Math.floor(i / 10),
-        col: i % 10,
-      }))
-        .map((c) => ({ c, k: rng.next() }))
-        .sort((a, b) => a.k - b.k)
-        .slice(0, rng.int(100))
-        .map(({ c }) => c);
+      const targets = shuffledCells(10, rng).slice(0, rng.int(10));
       const board = shoot(fleet, targets);
       const view: OpponentView = toOpponentView(board);
 

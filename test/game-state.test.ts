@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { newGame, newRandomGame, takeTurn, opponent, isDefeated } from '../src/game';
 import { emptyBoard, placeShip } from '../src/board';
 import { DEFAULT_CONFIG, type GameConfig } from '../src/config';
-import { createRng, type Rng } from '../src/rng';
+import { createRng } from '../src/rng';
 import { ConfigError, GameError, ShotError } from '../src/errors';
+import { shuffledCells } from './helpers';
 import type { Board, Coord, Orientation } from '../src/types';
 
 const at = (row: number, col: number, orientation: Orientation, length: number, id: string) => ({
@@ -22,12 +23,6 @@ const TINY: GameConfig = {
 };
 const tinyBoard = (row: number, col: number): Board =>
   placeShip(emptyBoard(4), at(row, col, 'H', 2, 'd'), TINY);
-
-const shuffledCells = (size: number, rng: Rng): Coord[] =>
-  Array.from({ length: size * size }, (_, i) => ({ row: Math.floor(i / size), col: i % size }))
-    .map((c) => ({ c, k: rng.next() }))
-    .sort((a, b) => a.k - b.k)
-    .map(({ c }) => c);
 
 describe('newGame', () => {
   it('starts with player 0, no winner, empty history', () => {

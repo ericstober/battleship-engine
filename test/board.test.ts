@@ -2,18 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { cellsOf, emptyBoard, canPlace, placeShip, placementProblem } from '../src/board';
 import { coordKey } from '../src/coord';
 import { PlacementError } from '../src/errors';
-import type { Orientation } from '../src/types';
-
-const at = (row: number, col: number, orientation: Orientation, length: number, id = 't') => ({
-  id,
-  name: id,
-  length,
-  origin: { row, col },
-  orientation,
-});
-
-const LOOSE = { allowAdjacent: true };
-const STRICT = { allowAdjacent: false };
+import { at, LOOSE, STRICT } from './helpers';
 
 describe('cellsOf', () => {
   it('horizontal ships extend right', () => {
