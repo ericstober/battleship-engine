@@ -82,7 +82,7 @@ describe('fog of war (property)', () => {
 
     for (let game = 0; game < 200; game++) {
       const fleet = randomFleet(DEFAULT_CONFIG, rng);
-      const targets = shuffledCells(10, rng).slice(0, rng.int(10));
+      const targets = shuffledCells(10, rng).slice(0, rng.int(100));
       const board = shoot(fleet, targets);
       const view: OpponentView = toOpponentView(board);
 

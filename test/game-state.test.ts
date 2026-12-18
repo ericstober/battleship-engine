@@ -4,16 +4,8 @@ import { emptyBoard, placeShip } from '../src/board';
 import { DEFAULT_CONFIG, type GameConfig } from '../src/config';
 import { createRng } from '../src/rng';
 import { ConfigError, GameError, ShotError } from '../src/errors';
-import { shuffledCells } from './helpers';
-import type { Board, Coord, Orientation } from '../src/types';
-
-const at = (row: number, col: number, orientation: Orientation, length: number, id: string) => ({
-  id,
-  name: id,
-  length,
-  origin: { row, col },
-  orientation,
-});
+import { at, shuffledCells } from './helpers';
+import type { Board, Coord } from '../src/types';
 
 // Tiny game: 4×4 board, one destroyer each — wins in two hits.
 const TINY: GameConfig = {
