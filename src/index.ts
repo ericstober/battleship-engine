@@ -27,3 +27,4 @@ export {
   type ShotRecord,
   type TurnOutcome,
 } from './game';
+export { toOpponentView, viewFor } from './view';
