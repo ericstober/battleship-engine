@@ -4,10 +4,10 @@ import { emptyBoard, placeShip } from '../src/board';
 import { DEFAULT_CONFIG, type GameConfig } from '../src/config';
 import { createRng } from '../src/rng';
 import { ConfigError, PlacementError } from '../src/errors';
+import { spec } from './helpers';
 import type { Board } from '../src/types';
 
 const STRICT: GameConfig = { ...DEFAULT_CONFIG, allowAdjacent: false };
-const ship = (id: string, length: number) => ({ id, name: id, length });
 
 /** Re-place every ship on an empty board — throws if any placement breaks the rules. */
 const replay = (board: Board, config: GameConfig) =>
@@ -16,11 +16,11 @@ const replay = (board: Board, config: GameConfig) =>
 describe('legalPlacements', () => {
   it('counts every position for a length-2 ship on an empty 3×3 board', () => {
     // 2 per row horizontally × 3 rows + 2 per column vertically × 3 cols = 12
-    expect(legalPlacements(emptyBoard(3), ship('d', 2), DEFAULT_CONFIG)).toHaveLength(12);
+    expect(legalPlacements(emptyBoard(3), spec('d', 2), DEFAULT_CONFIG)).toHaveLength(12);
   });
 
   it('does not double-count a length-1 ship', () => {
-    expect(legalPlacements(emptyBoard(3), ship('p', 1), DEFAULT_CONFIG)).toHaveLength(9);
+    expect(legalPlacements(emptyBoard(3), spec('p', 1), DEFAULT_CONFIG)).toHaveLength(9);
   });
 });
 
@@ -50,7 +50,7 @@ describe('randomFleet', () => {
   it('fills a board exactly when it is possible', () => {
     const tight: GameConfig = {
       size: 3,
-      fleet: [ship('a', 3), ship('b', 3), ship('c', 3)],
+      fleet: [spec('a', 3), spec('b', 3), spec('c', 3)],
       allowAdjacent: true,
     };
     expect(randomFleet(tight, createRng(3)).ships).toHaveLength(3);
@@ -60,7 +60,7 @@ describe('randomFleet', () => {
     // three length-3 ships fit a 3×3 board only by touching
     const impossible: GameConfig = {
       size: 3,
-      fleet: [ship('a', 3), ship('b', 3), ship('c', 3)],
+      fleet: [spec('a', 3), spec('b', 3), spec('c', 3)],
       allowAdjacent: false,
     };
     expect(() => randomFleet(impossible, createRng(3), { maxAttempts: 10 })).toThrow(

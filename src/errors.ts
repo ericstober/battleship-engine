@@ -13,3 +13,7 @@ export class PlacementError extends BattleshipError {
 export class ShotError extends BattleshipError {
   override name = 'ShotError';
 }
+
+export class GameError extends BattleshipError {
+  override name = 'GameError';
+}

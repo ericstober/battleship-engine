@@ -2,18 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { cellsOf, emptyBoard, canPlace, placeShip, placementProblem } from '../src/board';
 import { coordKey } from '../src/coord';
 import { PlacementError } from '../src/errors';
-import type { Orientation } from '../src/types';
-
-const at = (row: number, col: number, orientation: Orientation, length: number, id = 't') => ({
-  id,
-  name: id,
-  length,
-  origin: { row, col },
-  orientation,
-});
-
-const LOOSE = { allowAdjacent: true };
-const STRICT = { allowAdjacent: false };
+import { at, LOOSE, STRICT } from './helpers';
 
 describe('cellsOf', () => {
   it('horizontal ships extend right', () => {
@@ -97,6 +86,7 @@ describe('placeShip', () => {
     ['overlap', withA, at(0, 1, 'V', 2, 'x'), LOOSE, /overlaps 'a'/],
     ['adjacent', withA, at(1, 0, 'H', 2, 'x'), STRICT, /touches 'a'/],
     ['duplicate id', withA, at(5, 5, 'H', 2, 'a'), LOOSE, /already placed/],
+    ['zero length', emptyBoard(10), at(0, 0, 'H', 0, 'x'), LOOSE, /positive integer/],
   ] as const)('throws PlacementError on %s', (_, board, ship, rules, message) => {
     expect(() => placeShip(board, ship, rules)).toThrow(PlacementError);
     expect(() => placeShip(board, ship, rules)).toThrow(message);
