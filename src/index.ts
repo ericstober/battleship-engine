@@ -28,3 +28,7 @@ export {
   type TurnOutcome,
 } from './game';
 export { toOpponentView, viewFor } from './view';
+export { unfiredCells, requireUnfired, type Shooter } from './ai/shooter';
+export { randomShooter } from './ai/random';
+export { playSolo, type SoloResult } from './sim/playSolo';
+export { huntTargetShooter, targetCandidates, unresolvedHits } from './ai/huntTarget';

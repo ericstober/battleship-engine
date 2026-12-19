@@ -18,9 +18,9 @@ export type ShotRecord = {
 
 export type GameState = {
   readonly config: GameConfig;
-  // boards[i] is player i's own fleet; player i fired at boards[opponent(i)].
+  /** boards[i] is player i's own fleet; player i fired at boards[opponent(i)]. */
   readonly boards: readonly [Board, Board];
-  // Who fires next
+  /** Who fires next. */
   readonly turn: PlayerIndex;
   readonly winner: PlayerIndex | null;
   readonly history: readonly ShotRecord[];
@@ -76,7 +76,7 @@ export function newGame(
   };
 }
 
-// Convenience for simulation: both fleets placed randomly from one RNG.
+/** Convenience for simulations: both fleets placed randomly from one RNG. */
 export function newRandomGame(
   config: GameConfig,
   rng: Rng,
@@ -91,7 +91,7 @@ const withBoard = (
   board: Board,
 ): readonly [Board, Board] => (i === 0 ? [board, boards[1]] : [boards[0], board]);
 
-// The current player fires at 'target'. Throws GameError if the game is over, ShotError if the shot is illegal.
+/** The current player fires at `target`. Throws GameError if the game is over, ShotError if the shot is illegal. */
 export function takeTurn(state: GameState, target: Coord): TurnOutcome {
   if (state.winner !== null) {
     throw new GameError(`Game is over: player ${state.winner} won`);
@@ -114,7 +114,7 @@ export function takeTurn(state: GameState, target: Coord): TurnOutcome {
   };
 }
 
-// The ship covering 'c', or undefined for open water.
+/** The ship covering 'c', or undefined for open water. */
 export function shipAt(board: Board, c: Coord): PlacedShip | undefined {
   return board.ships.find((ship) =>
     cellsOf(ship).some((cell) => cell.row === c.row && cell.col === c.col),
@@ -133,7 +133,7 @@ function resolveShot(board: Board, target: Coord, key: string): ShotResult {
   return restAlreadyHit ? { kind: 'sunk', shipId: ship.id } : { kind: 'hit', shipId: ship.id };
 }
 
-// Fire at 'target'. Returns a new board and the result; throws ShotError on an illegal shot.
+/** Fire at 'target'. Returns a new board and the result; throws ShotError on an illegal shot. */
 export function fire(board: Board, target: Coord): FireOutcome {
   const key = coordKey(target);
 
@@ -153,7 +153,7 @@ export function fire(board: Board, target: Coord): FireOutcome {
   return { board: { ...board, shots }, result };
 }
 
-// True when every cell of every ship has been fired on.
+/** True when every cell of every ship has been fired on. */
 export function isDefeated(board: Board): boolean {
   return board.ships.every((ship) => cellsOf(ship).every((c) => board.shots.has(coordKey(c))));
 }
