@@ -114,7 +114,7 @@ export function takeTurn(state: GameState, target: Coord): TurnOutcome {
   };
 }
 
-// The ship covering 'c', or undefined for open water.
+/** The ship covering 'c', or undefined for open water. */
 export function shipAt(board: Board, c: Coord): PlacedShip | undefined {
   return board.ships.find((ship) =>
     cellsOf(ship).some((cell) => cell.row === c.row && cell.col === c.col),
@@ -133,7 +133,7 @@ function resolveShot(board: Board, target: Coord, key: string): ShotResult {
   return restAlreadyHit ? { kind: 'sunk', shipId: ship.id } : { kind: 'hit', shipId: ship.id };
 }
 
-// Fire at 'target'. Returns a new board and the result; throws ShotError on an illegal shot.
+/** Fire at 'target'. Returns a new board and the result; throws ShotError on an illegal shot. */
 export function fire(board: Board, target: Coord): FireOutcome {
   const key = coordKey(target);
 
@@ -153,7 +153,7 @@ export function fire(board: Board, target: Coord): FireOutcome {
   return { board: { ...board, shots }, result };
 }
 
-// True when every cell of every ship has been fired on.
+/** True when every cell of every ship has been fired on. */
 export function isDefeated(board: Board): boolean {
   return board.ships.every((ship) => cellsOf(ship).every((c) => board.shots.has(coordKey(c))));
 }
