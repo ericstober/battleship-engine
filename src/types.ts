@@ -23,13 +23,13 @@ export type Board = {
   readonly shots: ReadonlyMap<string, ShotResult>; // key = "row,col"
 };
 
-// What a player can see of one cell they've fired at.
+/** What a player can see of one cell they've fired at. */
 export type ViewMark =
   | { readonly kind: 'miss' }
   | { readonly kind: 'hit' } // ship identity hidden until sunk
   | { readonly kind: 'sunk'; readonly shipId: string };
 
-// Everything a player is allowed to know about the opponent's board.
+/** Everything a player is allowed to know about the opponent's board. */
 export type OpponentView = {
   readonly size: number;
   readonly shots: ReadonlyMap<string, ViewMark>; // key = "row,col"
