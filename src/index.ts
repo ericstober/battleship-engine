@@ -33,3 +33,4 @@ export { randomShooter } from './ai/random';
 export { playSolo, type SoloResult } from './sim/playSolo';
 export { huntTargetShooter, targetCandidates, unresolvedHits } from './ai/huntTarget';
 export { parityShooter, parityCells } from './ai/parity';
+export { probabilityShooter, densityMap, bestCells, HIT_WEIGHT } from './ai/probability';
