@@ -1,13 +1,16 @@
 import type { Coord, OpponentView, Orientation } from '../types';
 import type { Shooter } from './shooter';
 import { requireUnfired } from './shooter';
-import { coordKey } from '../coord';
+import { parseKey } from '../coord';
 
 /** How much more a placement counts for each unresolved hit it passes through. */
 export const HIT_WEIGHT = 50;
 
 const BOTH: readonly Orientation[] = ['H', 'V'];
 const ONE: readonly Orientation[] = ['H'];
+const OPEN = 0;
+const HIT = 1;
+const BLOCKED = 2;
 
 /**
  * For every unfired cell, a score: how many ways the remaining ships could still cover it.
@@ -16,37 +19,45 @@ const ONE: readonly Orientation[] = ['H'];
  * out of the same math as hunting. Returned as a size×size grid; fired cells score 0.
  */
 export function densityMap(view: OpponentView): number[][] {
-  const { size, shots } = view;
+  const { size } = view;
   const grid = Array.from({ length: size }, () => Array<number>(size).fill(0));
+
+  // Read the view once into a flat array, so the hot loop does no string building:
+  // 0 = unfired, 1 = unresolved hit, 2 = blocked (miss or sunk).
+  const cell = new Uint8Array(size * size);
+  for (const [key, mark] of view.shots) {
+    const { row, col } = parseKey(key);
+    cell[row * size + col] = mark.kind === 'hit' ? HIT : BLOCKED;
+  }
 
   for (const ship of view.remaining) {
     const orientations = ship.length === 1 ? ONE : BOTH;
     for (const orientation of orientations) {
       const dr = orientation === 'V' ? 1 : 0;
       const dc = orientation === 'H' ? 1 : 0;
+      const step = dr * size + dc; // index distance between consecutive cells of the ship
       const maxRow = size - 1 - dr * (ship.length - 1);
       const maxCol = size - 1 - dc * (ship.length - 1);
 
       for (let row = 0; row <= maxRow; row++) {
         for (let col = 0; col <= maxCol; col++) {
+          const first = row * size + col;
           let hits = 0;
           let blocked = false;
           for (let i = 0; i < ship.length && !blocked; i++) {
-            const mark = shots.get(coordKey({ row: row + dr * i, col: col + dc * i }));
-            if (mark === undefined) continue;
-            if (mark.kind === 'hit') hits++;
-            else blocked = true; // miss, or a ship already sunk there
+            const state = cell[first + i * step];
+            if (state === HIT) hits++;
+            else if (state === BLOCKED) blocked = true;
           }
           if (blocked) continue;
 
           const weight = HIT_WEIGHT ** hits;
           for (let i = 0; i < ship.length; i++) {
-            const r = row + dr * i;
+            const index = first + i * step;
+            if (cell[index] !== OPEN) continue; // only unfired cells get a score
+            const line = grid[row + dr * i];
             const c = col + dc * i;
-            const line = grid[r];
-            if (line && !shots.has(coordKey({ row: r, col: c }))) {
-              line[c] = (line[c] ?? 0) + weight;
-            }
+            if (line) line[c] = (line[c] ?? 0) + weight;
           }
         }
       }

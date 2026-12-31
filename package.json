@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "bench": "tsx src/sim/bench.ts"
   },
   "keywords": [],
   "author": "",
@@ -22,11 +23,13 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.1",
+    "tsx": "^4.23.18",
     "typescript": "~6.0",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   },
   "allowScripts": {
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true
   }
 }
