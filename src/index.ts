@@ -34,3 +34,5 @@ export { playSolo, type SoloResult } from './sim/playSolo';
 export { huntTargetShooter, targetCandidates, unresolvedHits } from './ai/huntTarget';
 export { parityShooter, parityCells } from './ai/parity';
 export { probabilityShooter, densityMap, bestCells, HIT_WEIGHT } from './ai/probability';
+export { simulate, fleetSeed, type SimulateOptions, type SimulationResult } from './sim/simulate';
+export { summarize, BUCKET, type Stats } from './sim/stats';
